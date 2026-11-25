@@ -1,0 +1,13 @@
+{
+  "name": "kiro-validate-loop",
+  "description": "The kiro-* skills do not include looping validation to run kiro-validate-* skills. We need a new skill that runs a validation loop until PASS.\n\nSuggested skill name: kiro-validate-loop\n\nInvocation: kiro-validate-loop -t/--type [design|impl|gap] -s/--spec <spec>\n\nInputs:\n- type (required): design | impl | gap\n- spec (required): spec name\n\nWorkflow:\n1. Parse inputs.\n2. Stop immediately and respond to user if any required input is missing.\n3. Depending on type and spec, execute loop:\n   3.1. Invoke kiro-validate-<type> <spec>. Once finished, go to 3.2.\n   3.2. If result is PASS, break the loop. Otherwise, address all findings, and repeat 3.1.",
+  "language": "en",
+  "phase": "tasks",
+  "approvals": {
+    "requirements": { "generated": true, "approved": true },
+    "design": { "generated": true, "approved": true },
+    "tasks": { "generated": true, "approved": true }
+  },
+  "createdAt": "2026-11-25T16:15:00Z",
+  "updatedAt": "2026-11-25T17:05:00Z"
+}
