@@ -1,6 +1,6 @@
 ---
 name: kiro-validate-loop
-description: Run validation loop until PASS: kiro-validate-loop -t/--type [design|impl|gap] -s/--spec <spec> [--max-iterations N] [--verbose]
+description: "Run validation loop until PASS: kiro-validate-loop -t/--type [design|impl|gap] -s/--spec <spec> [--max-iterations N] [--verbose]"
 ---
 
 # Validation Loop Skill
