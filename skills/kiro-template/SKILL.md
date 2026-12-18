@@ -1,6 +1,6 @@
 ---
 name: kiro-template
-description: Resolve a Kiro spec or steering template name to the absolute real path of the template file this skill owns. Use before reading any template (specs/design.md, specs/init.json, specs/requirements.md, specs/tasks.md, steering/tech.md, steering-custom/*.md, and the rest) so the agent reads the real file instead of a per-project docs/settings/templates copy. Invoke as /kiro-template -t <relative-path> (also --template).
+description: Resolve a Kiro spec or steering template name to the absolute real path of the template file this skill owns. Use before reading any template (specs/design.md, specs/init.json, specs/requirements.md, specs/tasks.md, steering/tech.md, steering-custom/*.md, and the rest) so the agent reads the real file instead of a project-local copy. Invoke as /kiro-template -t <relative-path> (also --template).
 ---
 
 # Template Path Resolver
@@ -36,7 +36,7 @@ The root is the `templates/` directory that sits next to this `SKILL.md`:
 1. Take the absolute real path of the directory containing this `SKILL.md`.
 2. Join `templates/` to it. That is the root.
 3. Never hardcode a machine-specific prefix, never use `$PWD`, and never fall back to
-   `<project>/docs/settings/templates/`.
+   a template copy inside the consuming project.
 
 ## Resolution Rules
 
@@ -119,7 +119,6 @@ steering-custom/testing.md
 - Do not read or summarize template content; the caller reads the returned path.
 - Do not copy templates into a consuming project.
 - Do not edit, create, or delete template files.
-- Do not rewrite other Kiro skills' `docs/settings/templates/...` references.
 
 </instructions>
 

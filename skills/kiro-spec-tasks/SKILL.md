@@ -39,7 +39,7 @@ metadata:
 **Load generation rules and template**:
 - Read `rules/tasks-generation.md` from this skill's directory for principles
 - If `sequential` is false: Read `rules/tasks-parallel-analysis.md` from this skill's directory for parallel judgement criteria
-- Read `.kiro/settings/templates/specs/tasks.md` for format (supports `(P)` markers)
+- Resolve `specs/tasks.md` with the `kiro-template` skill (`/kiro-template -t specs/tasks.md`), then read the absolute path it returns, for format (supports `(P)` markers)
 
 #### Parallel Research
 
@@ -183,9 +183,9 @@ Provide brief summary in the language specified in spec.json:
 - **Suggested Action**: "Refine requirements.md or design.md, then re-run `/kiro-spec-tasks $1`"
 
 **Template/Rules Missing**:
-- **User Message**: "Template or rules files missing in `.kiro/settings/`"
-- **Fallback**: Use inline basic structure with warning
-- **Suggested Action**: "Check repository setup or restore template files"
+- **User Message**: "Template could not be resolved: <kiro-template ERROR line>"
+- **Fallback**: Warn that the template could not be resolved and continue with the inline basic structure
+- **Suggested Action**: "Check the relative template path passed to the `kiro-template` skill and retry"
 - **Missing Numeric Requirement IDs**:
   - **Stop Execution**: All requirements in requirements.md MUST have numeric IDs. If any requirement lacks a numeric ID, stop and request that requirements.md be fixed before generating tasks.
 

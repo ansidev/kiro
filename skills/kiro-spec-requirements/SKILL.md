@@ -31,7 +31,7 @@ metadata:
 2. **Read Guidelines**:
    - Read `rules/ears-format.md` from this skill's directory for EARS syntax rules
    - Read `rules/requirements-review-gate.md` from this skill's directory for pre-write review criteria
-   - Read `.kiro/settings/templates/specs/requirements.md` for document structure
+   - Resolve `specs/requirements.md` with the `kiro-template` skill (`/kiro-template -t specs/requirements.md`), then read the absolute path it returns, for document structure
 
 #### Parallel Research (sub-agent dispatch)
 
@@ -121,7 +121,7 @@ Provide output in the language specified in spec.json with:
 
 ### Error Scenarios
 - **Missing Project Description**: If requirements.md lacks project description, ask user for feature details
-- **Template Missing**: If template files don't exist, use inline fallback structure with warning
+- **Template Missing**: If the `kiro-template` skill returns an error for a template, warn that the template could not be resolved and continue with the inline fallback structure
 - **Language Undefined**: Default to English (`en`) if spec.json doesn't specify language
 - **Incomplete Requirements**: After generation, explicitly ask user if requirements cover all expected functionality
 - **Steering Directory Empty**: Warn user that project context is missing and may affect requirement quality

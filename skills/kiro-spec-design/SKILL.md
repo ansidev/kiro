@@ -29,9 +29,9 @@ metadata:
 - Additional steering files only when directly relevant to requirement coverage, architecture boundaries, integrations, runtime prerequisites, security/performance constraints, or team conventions that affect implementation readiness
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
 - Consult relevant domain skills even when building by hand without adopting a new library.
-- `.kiro/settings/templates/specs/design.md` for document structure
+- Resolve `specs/design.md` with the `kiro-template` skill (`/kiro-template -t specs/design.md`), then read the absolute path it returns, for document structure
 - Read `rules/design-principles.md` from this skill's directory for design principles
-- `.kiro/settings/templates/specs/research.md` for discovery log structure
+- Resolve `specs/research.md` with the `kiro-template` skill (`/kiro-template -t specs/research.md`), then read the absolute path it returns, for discovery log structure
 
 **Validate requirements approval**:
 - If `-y` flag provided ($2 == "-y"): Auto-approve requirements in spec.json
@@ -105,7 +105,7 @@ After all findings return, synthesize in main context before proceeding.
 ### Step 4: Generate Design Draft
 
 1. **Load Design Template and Rules**:
-   - Read `.kiro/settings/templates/specs/design.md` for structure
+   - Resolve `specs/design.md` with the `kiro-template` skill (`/kiro-template -t specs/design.md`), then read the absolute path it returns, for structure
    - Read `rules/design-principles.md` from this skill's directory for principles
 
 2. **Generate Design Draft**:
@@ -165,7 +165,7 @@ Provide brief summary in the language specified in spec.json:
 
 **Format**: Concise Markdown (under 200 words) - this is the command output, NOT the design document itself
 
-**Note**: The actual design document follows `.kiro/settings/templates/specs/design.md` structure.
+**Note**: The actual design document follows the `specs/design.md` structure resolved through the `kiro-template` skill.
 
 ## Safety & Fallback
 
@@ -182,9 +182,9 @@ Provide brief summary in the language specified in spec.json:
 - **Suggested Action**: "Run `/kiro-spec-requirements $1` to generate requirements first"
 
 **Template Missing**:
-- **User Message**: "Template file missing at `.kiro/settings/templates/specs/design.md`"
-- **Suggested Action**: "Check repository setup or restore template file"
-- **Fallback**: Use inline basic structure with warning
+- **User Message**: "Template could not be resolved: <kiro-template ERROR line>"
+- **Suggested Action**: "Check the relative template path passed to the `kiro-template` skill and retry"
+- **Fallback**: Warn that the template could not be resolved and continue with the inline basic structure
 
 **Steering Context Missing**:
 - **Warning**: "Steering directory empty or missing - design may not align with project standards"

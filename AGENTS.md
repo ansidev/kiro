@@ -22,6 +22,9 @@ and internally consistent instructions.
   every reference (in SKILL.md and `metadata.shared-rules`) — they are path-based.
 - `skills/kiro-impl/templates/*.md` — sub-agent prompt templates (implementer /
   reviewer / debugger).
+- `skills/kiro-template/templates/**` — the 16 spec and steering templates this repo
+  owns (`specs/`, `steering/`, `steering-custom/`). Other skills never copy them into a
+  consuming project: they resolve a relative path through `/kiro-template -t <path>`.
 - Note: `kiro-steering/rules/steering-principles.md` and
   `kiro-steering-custom/rules/steering-principles.md` are duplicated copies — keep
   them in sync when editing either.
@@ -29,30 +32,32 @@ and internally consistent instructions.
 ## Skill Workflow (how the skills chain)
 
 - **Entry**: `kiro-discovery` decides the path (new spec, update existing, batch, or
-  no spec) and writes `docs/specs/<feature>/brief.md` in the target project.
+  no spec) and writes `.kiro/specs/<feature>/brief.md` in the target project.
 - **Spec phases**: `kiro-spec-init` → `kiro-spec-requirements` → `kiro-spec-design` →
   `kiro-spec-tasks`. Each phase is gated by approval recorded in `spec.json`
   (`phase` + `approvals` fields). `kiro-spec-quick` compresses the 4 phases into one
   run; `kiro-spec-batch` runs the full pipeline per roadmap feature with parallel
-  sub-agents (`docs/steering/roadmap.md` defines dependency order).
+  sub-agents (`.kiro/steering/roadmap.md` defines dependency order).
 - **Implementation**: `kiro-impl` (TDD, one sub-task X.Y per sub-agent iteration, per-task
   review; review mode `required|inline|off`). Failures route to `kiro-debug`.
 - **Validation**: `kiro-review` (per task), `kiro-validate-design`, `kiro-validate-gap`,
   `kiro-validate-impl` (cross-task integration), `kiro-verify-completion`
   (evidence-before-claiming-done). `kiro-spec-status` reports progress.
 - **Steering**: `kiro-steering` / `kiro-steering-custom` manage persistent project
-  knowledge in `docs/steering/` (product.md, tech.md, structure.md, roadmap.md).
+  knowledge in `.kiro/steering/` (product.md, tech.md, structure.md, roadmap.md).
 
 ## Target-Project Artifacts (not this repo)
 
 Skills operate on the *consuming* project and expect these paths there:
 
-- `docs/specs/<feature>/` — `spec.json`, `requirements.md`, `design.md`, `tasks.md`,
+- `.kiro/specs/<feature>/` — `spec.json`, `requirements.md`, `design.md`, `tasks.md`,
   `brief.md`
-- `docs/steering/` — `product.md`, `tech.md`, `structure.md`, `roadmap.md`
-- `docs/settings/templates/specs/` — `init.json`, `requirements-init.md`, `design.md`,
-  `research.md` (read-only templates; skills report a clear error if missing rather
-  than improvising)
+- `.kiro/steering/` — `product.md`, `tech.md`, `structure.md`, `roadmap.md`
+
+Spec and steering templates are owned by this repo's `kiro-template` skill, not by the
+consuming project: skills resolve a template relative path through
+`/kiro-template -t <relative-path>` and read the absolute path it returns. If a template
+cannot be resolved, the skill warns and continues with its inline fallback structure.
 
 Do not change these paths in skills without updating every skill that references them.
 

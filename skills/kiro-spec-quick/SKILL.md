@@ -70,10 +70,10 @@ Execute these 4 phases in order:
 
 5. **Initialize Files from Templates**:
 
-   a. Read templates:
+   a. Resolve templates with the `kiro-template` skill, then read the absolute paths they return:
    ```
-   - .kiro/settings/templates/specs/init.json
-   - .kiro/settings/templates/specs/requirements-init.md
+   - /kiro-template -t specs/init.json
+   - /kiro-template -t specs/requirements-init.md
    ```
 
    b. Replace placeholders:
@@ -231,9 +231,8 @@ Sanity review: PASSED | FOLLOW-UP REQUIRED
 ### Error Scenarios
 
 **Template Missing**:
-- Check `.kiro/settings/templates/specs/` exists
-- Report specific missing file
-- Exit with error
+- If the `kiro-template` skill returns an error for a template, warn which template could not be resolved
+- Continue with the inline fallback structure instead of exiting
 
 **Directory Creation Failed**:
 - Check permissions

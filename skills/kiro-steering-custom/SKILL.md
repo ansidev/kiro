@@ -24,7 +24,7 @@ metadata:
 
 If steering context is already available from conversation, skip redundant file reads.
 Otherwise:
-- Check `.kiro/settings/templates/steering-custom/` for available templates
+- Resolve the available custom steering templates with the `kiro-template` skill (see Available Templates below), then read the absolute paths they return
 - Read `rules/steering-principles.md` from this skill's directory for steering principles
 
 ## Workflow
@@ -33,9 +33,9 @@ Otherwise:
    - Domain/topic (e.g., "API standards", "testing approach")
    - Specific requirements or patterns to document
 
-2. **Check if template exists**:
-   - Load from `.kiro/settings/templates/steering-custom/{name}.md` if available
-   - Use as starting point, customize based on project
+2. **Resolve the matching template**:
+   - Resolve `steering-custom/{name}.md` with the `kiro-template` skill (`/kiro-template -t steering-custom/{name}.md`), then read the absolute path it returns
+   - Use the resolved template as a starting point, customize based on project
 
 3. **Analyze codebase** (JIT) for relevant patterns:
 
@@ -59,15 +59,15 @@ After all parallel research completes, synthesize findings for steering document
 
 ## Available Templates
 
-Templates available in `.kiro/settings/templates/steering-custom/`:
+Templates available through the `kiro-template` skill, by relative path:
 
-1. **api-standards.md** - REST/GraphQL conventions, error handling
-2. **testing.md** - Test organization, mocking, coverage
-3. **security.md** - Auth patterns, input validation, secrets
-4. **database.md** - Schema design, migrations, query patterns
-5. **error-handling.md** - Error types, logging, retry strategies
-6. **authentication.md** - Auth flows, permissions, session management
-7. **deployment.md** - CI/CD, environments, rollback procedures
+1. **api-standards.md** (`steering-custom/api-standards.md`) - REST/GraphQL conventions, error handling
+2. **testing.md** (`steering-custom/testing.md`) - Test organization, mocking, coverage
+3. **security.md** (`steering-custom/security.md`) - Auth patterns, input validation, secrets
+4. **database.md** (`steering-custom/database.md`) - Schema design, migrations, query patterns
+5. **error-handling.md** (`steering-custom/error-handling.md`) - Error types, logging, retry strategies
+6. **authentication.md** (`steering-custom/authentication.md`) - Auth flows, permissions, session management
+7. **deployment.md** (`steering-custom/deployment.md`) - CI/CD, environments, rollback procedures
 
 Load template when needed, customize for project.
 

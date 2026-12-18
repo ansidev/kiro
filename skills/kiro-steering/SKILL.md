@@ -34,7 +34,7 @@ Check `.kiro/steering/` status:
 
 ## Bootstrap Flow
 
-1. Load templates from `.kiro/settings/templates/steering/`
+1. Resolve `steering/product.md`, `steering/tech.md`, and `steering/structure.md` with the `kiro-template` skill (`/kiro-template -t <relative-path>` for each), then read the absolute paths they return
 2. Analyze codebase (JIT):
 
 #### Parallel Research

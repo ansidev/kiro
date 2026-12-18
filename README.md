@@ -18,12 +18,15 @@ This repository contains only skill definitions (markdown). The skills operate o
 
 ```text
 <target-project>/
-├── docs/
+├── .kiro/
 │   ├── specs/<feature>/          # spec.json, requirements.md, design.md, tasks.md, brief.md
-│   ├── steering/                 # product.md, tech.md, structure.md, roadmap.md
-│   └── settings/templates/specs/ # init.json, requirements-init.md, design.md, research.md
+│   └── steering/                 # product.md, tech.md, structure.md, roadmap.md
 └── ...                           # your actual code
 ```
+
+Spec and steering templates are not copied into the project. They are owned by the
+`kiro-template` skill in this repo, and every skill resolves a relative template path
+through `/kiro-template -t <relative-path>` before reading it.
 
 ## Skill catalog
 
@@ -40,7 +43,8 @@ This repository contains only skill definitions (markdown). The skills operate o
 | `kiro-spec-quick` | Fast path: all four spec phases in one run |
 | `kiro-spec-batch` | Create specs for every roadmap feature in parallel, by dependency wave |
 | `kiro-spec-status` | Show spec progress and suggest the next phase command |
-| `kiro-steering` / `kiro-steering-custom` | Create and maintain `docs/steering/` project knowledge |
+| `kiro-steering` / `kiro-steering-custom` | Create and maintain `.kiro/steering/` project knowledge |
+| `kiro-template` | Resolve a spec/steering template name to its absolute path (`/kiro-template -t <relative-path>`) |
 
 ### Validation & review
 
@@ -73,7 +77,9 @@ tasks are already checked off in `tasks.md` and committed.
 Skills are plain directories with a `SKILL.md`. Install them into your agent's skill
 directory (for example `.agents/skills/`, or the skills directory of your harness) by
 copying the `skills/<name>/` folders you need. Each skill is self-contained: its
-`rules/` and `templates/` are referenced by relative path within the skill.
+`rules/` and `templates/` are referenced by relative path within the skill. Spec and
+steering templates live in `skills/kiro-template/templates/`; install `kiro-template`
+alongside the skills that read them.
 
 ## Development
 
