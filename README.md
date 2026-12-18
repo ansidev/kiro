@@ -67,6 +67,7 @@ through `/kiro-template -t <relative-path>` before reading it.
 /kiro-spec-tasks <feature>
 /kiro-impl <feature>                 # TDD, task-by-task; add task numbers for manual mode
 /kiro-validate-impl <feature>        # GO/NO-GO gate
+/kiro-template -t <relative-path>    # resolve a spec/steering template (used by the skills above)
 ```
 
 Each spec phase is approval-gated in `spec.json`; rerunning skills is safe — completed

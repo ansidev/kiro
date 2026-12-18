@@ -45,6 +45,9 @@ and internally consistent instructions.
   (evidence-before-claiming-done). `kiro-spec-status` reports progress.
 - **Steering**: `kiro-steering` / `kiro-steering-custom` manage persistent project
   knowledge in `.kiro/steering/` (product.md, tech.md, structure.md, roadmap.md).
+- **Templates**: `kiro-template` owns the 16 spec and steering templates; every skill
+  resolves a relative template path through `/kiro-template -t <path>` instead of
+  copying them into the consuming project.
 
 ## Target-Project Artifacts (not this repo)
 
