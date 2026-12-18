@@ -23,8 +23,8 @@ metadata:
 ### Step 1: Load Context
 
 **Read all necessary context**:
-- `docs/specs/$1/spec.json`, `requirements.md`, `design.md`
-- `docs/specs/$1/tasks.md` (if exists, for merge mode)
+- `.kiro/specs/$1/spec.json`, `requirements.md`, `design.md`
+- `.kiro/specs/$1/tasks.md` (if exists, for merge mode)
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to requirements coverage, design boundaries, runtime prerequisites, or team conventions that affect task executability
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
@@ -39,7 +39,7 @@ metadata:
 **Load generation rules and template**:
 - Read `rules/tasks-generation.md` from this skill's directory for principles
 - If `sequential` is false: Read `rules/tasks-parallel-analysis.md` from this skill's directory for parallel judgement criteria
-- Read `docs/settings/templates/specs/tasks.md` for format (supports `(P)` markers)
+- Read `.kiro/settings/templates/specs/tasks.md` for format (supports `(P)` markers)
 
 #### Parallel Research
 
@@ -107,7 +107,7 @@ Before writing `tasks.md`, run one lightweight independent sanity review of the 
 Proceed only when the Task Plan Review Gate is satisfied and the latest task-graph sanity verdict is `PASS`. The `-y` flag never bypasses these review gates.
 
 **Write tasks.md**:
-- Create/update `docs/specs/$1/tasks.md`
+- Create/update `.kiro/specs/$1/tasks.md`
 - Update spec.json metadata:
   - Set `phase: "tasks-generated"`
   - Set `approvals.tasks.generated: true, approved: false`
@@ -143,7 +143,7 @@ Proceed only when the Task Plan Review Gate is satisfied and the latest task-gra
 
 Provide brief summary in the language specified in spec.json:
 
-1. **Status**: Confirm tasks generated at `docs/specs/$1/tasks.md`
+1. **Status**: Confirm tasks generated at `.kiro/specs/$1/tasks.md`
 2. **Task Summary**: 
    - Total: X major tasks, Y sub-tasks
    - All Z requirements covered
@@ -170,7 +170,7 @@ Provide brief summary in the language specified in spec.json:
 
 **Missing Requirements or Design**:
 - **Stop Execution**: Both documents must exist
-- **User Message**: "Missing requirements.md or design.md at `docs/specs/$1/`"
+- **User Message**: "Missing requirements.md or design.md at `.kiro/specs/$1/`"
 - **Suggested Action**: "Complete requirements and design phases first"
 
 **Incomplete Requirements Coverage**:
@@ -183,7 +183,7 @@ Provide brief summary in the language specified in spec.json:
 - **Suggested Action**: "Refine requirements.md or design.md, then re-run `/kiro-spec-tasks $1`"
 
 **Template/Rules Missing**:
-- **User Message**: "Template or rules files missing in `docs/settings/`"
+- **User Message**: "Template or rules files missing in `.kiro/settings/`"
 - **Fallback**: Use inline basic structure with warning
 - **Suggested Action**: "Check repository setup or restore template files"
 - **Missing Numeric Requirement IDs**:

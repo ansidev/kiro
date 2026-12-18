@@ -23,15 +23,15 @@ metadata:
 ### Step 1: Load Context
 
 **Read all necessary context**:
-- `docs/specs/$1/spec.json`, `requirements.md`, `design.md` (if exists)
-- `docs/specs/$1/research.md` (if exists, contains gap analysis from `/kiro-validate-gap`)
+- `.kiro/specs/$1/spec.json`, `requirements.md`, `design.md` (if exists)
+- `.kiro/specs/$1/research.md` (if exists, contains gap analysis from `/kiro-validate-gap`)
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to requirement coverage, architecture boundaries, integrations, runtime prerequisites, security/performance constraints, or team conventions that affect implementation readiness
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
 - Consult relevant domain skills even when building by hand without adopting a new library.
-- `docs/settings/templates/specs/design.md` for document structure
+- `.kiro/settings/templates/specs/design.md` for document structure
 - Read `rules/design-principles.md` from this skill's directory for design principles
-- `docs/settings/templates/specs/research.md` for discovery log structure
+- `.kiro/settings/templates/specs/research.md` for discovery log structure
 
 **Validate requirements approval**:
 - If `-y` flag provided ($2 == "-y"): Auto-approve requirements in spec.json
@@ -87,7 +87,7 @@ After all findings return, synthesize in main context before proceeding.
    - Boundary candidates, out-of-boundary decisions, and likely revalidation triggers
 
 4. **Persist Findings to Research Log**:
-   - Create or update `docs/specs/$1/research.md` using the shared template
+   - Create or update `.kiro/specs/$1/research.md` using the shared template
    - Summarize discovery scope and key findings (Summary section)
    - Record investigations in Research Log topics with sources and implications
    - Document architecture pattern evaluation, design decisions, and risks using the template sections
@@ -105,7 +105,7 @@ After all findings return, synthesize in main context before proceeding.
 ### Step 4: Generate Design Draft
 
 1. **Load Design Template and Rules**:
-   - Read `docs/settings/templates/specs/design.md` for structure
+   - Read `.kiro/settings/templates/specs/design.md` for structure
    - Read `rules/design-principles.md` from this skill's directory for principles
 
 2. **Generate Design Draft**:
@@ -130,7 +130,7 @@ After all findings return, synthesize in main context before proceeding.
 ### Step 6: Finalize Design Document
 
 1. **Write Final Design and Research Log**:
-   - Write `docs/specs/$1/design.md` only after the design review gate passes
+   - Write `.kiro/specs/$1/design.md` only after the design review gate passes
    - Write research.md with discovery findings and synthesis outcomes (if not already written)
    - Persist any `research.md` updates that support the finalized design
 
@@ -156,7 +156,7 @@ After all findings return, synthesize in main context before proceeding.
 
 Provide brief summary in the language specified in spec.json:
 
-1. **Status**: Confirm design document generated at `docs/specs/$1/design.md`
+1. **Status**: Confirm design document generated at `.kiro/specs/$1/design.md`
 2. **Discovery Type**: Which discovery process was executed (full/light/minimal)
 3. **Key Findings**: 2-3 critical insights from `research.md` that shaped the design
 4. **Review Gate**: Confirm the design review gate passed
@@ -165,7 +165,7 @@ Provide brief summary in the language specified in spec.json:
 
 **Format**: Concise Markdown (under 200 words) - this is the command output, NOT the design document itself
 
-**Note**: The actual design document follows `docs/settings/templates/specs/design.md` structure.
+**Note**: The actual design document follows `.kiro/settings/templates/specs/design.md` structure.
 
 ## Safety & Fallback
 
@@ -178,11 +178,11 @@ Provide brief summary in the language specified in spec.json:
 
 **Missing Requirements**:
 - **Stop Execution**: Requirements document must exist
-- **User Message**: "No requirements.md found at `docs/specs/$1/requirements.md`"
+- **User Message**: "No requirements.md found at `.kiro/specs/$1/requirements.md`"
 - **Suggested Action**: "Run `/kiro-spec-requirements $1` to generate requirements first"
 
 **Template Missing**:
-- **User Message**: "Template file missing at `docs/settings/templates/specs/design.md`"
+- **User Message**: "Template file missing at `.kiro/settings/templates/specs/design.md`"
 - **Suggested Action**: "Check repository setup or restore template file"
 - **Fallback**: Use inline basic structure with warning
 
@@ -201,7 +201,7 @@ Provide brief summary in the language specified in spec.json:
 ### Next Phase: Task Generation
 
 **If Design Approved**:
-- Review generated design at `docs/specs/$1/design.md`
+- Review generated design at `.kiro/specs/$1/design.md`
 - **Optional**: Run `/kiro-validate-design $1` for interactive quality review
 - Then `/kiro-spec-tasks $1 -y` to generate implementation tasks
 

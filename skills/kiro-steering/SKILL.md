@@ -1,6 +1,6 @@
 ---
 name: kiro-steering
-description: Manage docs/steering/ as persistent project knowledge
+description: Manage .kiro/steering/ as persistent project knowledge
 metadata:
   shared-rules: "steering-principles.md"
 ---
@@ -9,7 +9,7 @@ metadata:
 # Kiro Steering Management
 
 <background_information>
-**Role**: Maintain `docs/steering/` as persistent project memory.
+**Role**: Maintain `.kiro/steering/` as persistent project memory.
 
 **Mission**:
 - Bootstrap: Generate core steering from codebase (first-time)
@@ -19,13 +19,13 @@ metadata:
 **Success Criteria**:
 - Steering captures patterns and principles, not exhaustive lists
 - Code drift detected and reported
-- All `docs/steering/*.md` treated equally (core + custom)
+- All `.kiro/steering/*.md` treated equally (core + custom)
 </background_information>
 
 <instructions>
 ## Scenario Detection
 
-Check `docs/steering/` status:
+Check `.kiro/steering/` status:
 
 **Bootstrap Mode**: Empty OR missing core files (product.md, tech.md, structure.md)  
 **Sync Mode**: All core files exist
@@ -34,7 +34,7 @@ Check `docs/steering/` status:
 
 ## Bootstrap Flow
 
-1. Load templates from `docs/settings/templates/steering/`
+1. Load templates from `.kiro/settings/templates/steering/`
 2. Analyze codebase (JIT):
 
 #### Parallel Research
@@ -62,7 +62,7 @@ After all parallel research completes, synthesize patterns for steering files.
 
 ## Sync Flow
 
-1. Load all existing steering (`docs/steering/*.md`)
+1. Load all existing steering (`.kiro/steering/*.md`)
 2. Analyze codebase for changes (JIT)
 3. Detect drift:
    - **Steering → Code**: Missing elements → Warning
@@ -146,11 +146,11 @@ Review and approve as Source of Truth.
 
 ## Notes
 
-- All `docs/steering/*.md` loaded as project memory
+- All `.kiro/steering/*.md` loaded as project memory
 - Templates and principles are external for customization
 - Focus on patterns, not catalogs
 - "Golden Rule": New code following patterns shouldn't require steering updates
 - Avoid documenting agent-specific tooling directories (e.g. `.cursor/`, `.gemini/`, `.claude/`)
-- `docs/settings/` content should NOT be documented in steering files (settings are metadata, not project knowledge)
-- Light references to `docs/specs/` and `docs/steering/` are acceptable; avoid other `.kiro/` directories
+- `.kiro/settings/` content should NOT be documented in steering files (settings are metadata, not project knowledge)
+- Light references to `.kiro/specs/` and `.kiro/steering/` are acceptable; avoid other `.kiro/` directories
 

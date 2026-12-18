@@ -24,8 +24,8 @@ Analyze implementation gap for feature **$1** based on approved requirements and
 ## Execution Steps
 
 1. **Load Context**:
-   - Read `docs/specs/$1/spec.json` for language and metadata
-   - Read `docs/specs/$1/requirements.md` for requirements
+   - Read `.kiro/specs/$1/spec.json` for language and metadata
+   - Read `.kiro/specs/$1/requirements.md` for requirements
    - Core steering context: `product.md`, `tech.md`, `structure.md`
    - Additional steering files only when directly relevant to the feature's domain rules, integrations, runtime prerequisites, compliance/security constraints, or existing product boundaries
    - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
@@ -60,7 +60,7 @@ After all parallel research completes, synthesize findings for gap analysis.
 
    **Write the gap analysis to disk so it survives session boundaries and can be referenced during design phase.**
 
-   - Save the gap analysis to `docs/specs/$1/research.md`
+   - Save the gap analysis to `.kiro/specs/$1/research.md`
    - If the file already exists, append the new analysis (separated by a horizontal rule `---`) rather than overwriting previous research
    - Verify the file was written by reading it back
 

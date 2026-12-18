@@ -52,7 +52,7 @@ Execute these 4 phases in order:
 **Core Logic**:
 
 1. **Check for Brief**:
-   - If `docs/specs/{feature-name}/brief.md` exists (created by `/kiro-discovery`), read it for discovery context (problem, approach, scope, constraints)
+   - If `.kiro/specs/{feature-name}/brief.md` exists (created by `/kiro-discovery`), read it for discovery context (problem, approach, scope, constraints)
    - Use brief content as the project description instead of `$ARGUMENTS`
 
 2. **Generate Feature Name**:
@@ -61,19 +61,19 @@ Execute these 4 phases in order:
    - Keep name concise (2-4 words ideally)
 
 3. **Check Uniqueness**:
-   - Use Glob to check `docs/specs/*/`
+   - Use Glob to check `.kiro/specs/*/`
    - If directory exists with only `brief.md` (no `spec.json`), use that directory (discovery created it)
    - Otherwise if feature name exists, append `-2`, `-3`, etc.
 
 4. **Create Directory**:
-   - Use Bash: `mkdir -p docs/specs/{feature-name}` (skip if already exists from discovery)
+   - Use Bash: `mkdir -p .kiro/specs/{feature-name}` (skip if already exists from discovery)
 
 5. **Initialize Files from Templates**:
 
    a. Read templates:
    ```
-   - docs/settings/templates/specs/init.json
-   - docs/settings/templates/specs/requirements-init.md
+   - .kiro/settings/templates/specs/init.json
+   - .kiro/settings/templates/specs/requirements-init.md
    ```
 
    b. Replace placeholders:
@@ -86,11 +86,11 @@ Execute these 4 phases in order:
 
    c. Write files using Write tool:
    ```
-   - docs/specs/{feature-name}/spec.json
-   - docs/specs/{feature-name}/requirements.md
+   - .kiro/specs/{feature-name}/spec.json
+   - .kiro/specs/{feature-name}/requirements.md
    ```
 
-6. **Output Progress**: "Phase 1/4 complete: Spec initialized at docs/specs/{feature-name}/"
+6. **Output Progress**: "Phase 1/4 complete: Spec initialized at .kiro/specs/{feature-name}/"
 
 **Automatic Mode**: IMMEDIATELY continue to Phase 2.
 
@@ -193,7 +193,7 @@ Final sanity review still runs.
 
 After each phase, show brief progress:
 ```
-Spec initialized at docs/specs/{feature}/
+Spec initialized at .kiro/specs/{feature}/
 Requirements generated → Continuing to design...
 Design generated → Continuing to tasks...
 ```
@@ -206,10 +206,10 @@ Provide output in the language specified in `spec.json`:
 Quick Spec Generation Complete!
 
 ## Generated Files:
-- docs/specs/{feature}/spec.json
-- docs/specs/{feature}/requirements.md ({X} requirements)
-- docs/specs/{feature}/design.md ({Y} components, {Z} endpoints)
-- docs/specs/{feature}/tasks.md ({N} tasks)
+- .kiro/specs/{feature}/spec.json
+- .kiro/specs/{feature}/requirements.md ({X} requirements)
+- .kiro/specs/{feature}/design.md ({Y} components, {Z} endpoints)
+- .kiro/specs/{feature}/tasks.md ({N} tasks)
 
 Quick generation skipped:
 - `/kiro-validate-gap` - Gap analysis (integration check)
@@ -231,7 +231,7 @@ Sanity review: PASSED | FOLLOW-UP REQUIRED
 ### Error Scenarios
 
 **Template Missing**:
-- Check `docs/settings/templates/specs/` exists
+- Check `.kiro/settings/templates/specs/` exists
 - Report specific missing file
 - Exit with error
 

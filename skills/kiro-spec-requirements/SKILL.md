@@ -21,9 +21,9 @@ metadata:
 ## Execution Steps
 
 1. **Load Context**:
-   - Read `docs/specs/$1/spec.json` for language and metadata
-   - Read `docs/specs/$1/brief.md` if it exists (discovery context: problem, approach, scope decisions, boundary candidates)
-   - Read `docs/specs/$1/requirements.md` for project description
+   - Read `.kiro/specs/$1/spec.json` for language and metadata
+   - Read `.kiro/specs/$1/brief.md` if it exists (discovery context: problem, approach, scope decisions, boundary candidates)
+   - Read `.kiro/specs/$1/requirements.md` for project description
    - Core steering context: `product.md`, `tech.md`, `structure.md`
    - Additional steering files only when directly relevant to feature scope, user personas, business/domain rules, compliance/security constraints, operational constraints, or existing product boundaries
    - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
@@ -31,7 +31,7 @@ metadata:
 2. **Read Guidelines**:
    - Read `rules/ears-format.md` from this skill's directory for EARS syntax rules
    - Read `rules/requirements-review-gate.md` from this skill's directory for pre-write review criteria
-   - Read `docs/settings/templates/specs/requirements.md` for document structure
+   - Read `.kiro/settings/templates/specs/requirements.md` for document structure
 
 #### Parallel Research (sub-agent dispatch)
 
@@ -72,7 +72,7 @@ After all research completes, synthesize findings in main context before generat
    - If the draft exposes a real scope ambiguity or contradiction, stop and ask the user to clarify instead of writing guessed requirements
 
 5. **Finalize and Update Metadata**:
-   - Write `docs/specs/$1/requirements.md` only after the requirements review gate passes
+   - Write `.kiro/specs/$1/requirements.md` only after the requirements review gate passes
    - Set `phase: "requirements-generated"`
    - Set `approvals.requirements.generated: true`
    - Update `updated_at` timestamp
@@ -131,7 +131,7 @@ Provide output in the language specified in spec.json with:
 ### Next Phase: Design Generation
 
 **If Requirements Approved**:
-- Review generated requirements at `docs/specs/$1/requirements.md`
+- Review generated requirements at `.kiro/specs/$1/requirements.md`
 - **Optional Gap Analysis** (for existing codebases):
   - Run `/kiro-validate-gap $1` to analyze implementation gap with current code
   - Identifies existing components, integration points, and implementation strategy

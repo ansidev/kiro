@@ -18,11 +18,11 @@ description: Show specification status and progress
 ## Execution Steps
 
 ### Step 1: Load Spec Context
-- Read `docs/specs/$1/spec.json` for metadata and phase status
-- Read `docs/specs/$1/brief.md` if it exists
+- Read `.kiro/specs/$1/spec.json` for metadata and phase status
+- Read `.kiro/specs/$1/brief.md` if it exists
 - Read existing files: `requirements.md`, `design.md`, `tasks.md` (if they exist)
-- Check `docs/specs/$1/` directory for available files
-- Read `docs/steering/roadmap.md` if it exists and this spec appears in it
+- Check `.kiro/specs/$1/` directory for available files
+- Read `.kiro/steering/roadmap.md` if it exists and this spec appears in it
 
 ### Step 2: Analyze Status
 
@@ -57,7 +57,7 @@ Create report in the language specified in spec.json covering:
 ### Error Scenarios
 
 **Spec Not Found**:
-- **Message**: "No spec found for `$1`. Check available specs in `docs/specs/`"
+- **Message**: "No spec found for `$1`. Check available specs in `.kiro/specs/`"
 - **Action**: List available spec directories
 
 **Incomplete Spec**:
@@ -68,4 +68,4 @@ Create report in the language specified in spec.json covering:
 
 To see all available specs:
 - Run with no argument or use wildcard
-- Shows all specs in `docs/specs/` with their status
+- Shows all specs in `.kiro/specs/` with their status

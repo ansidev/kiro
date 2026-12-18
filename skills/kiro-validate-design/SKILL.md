@@ -24,9 +24,9 @@ Interactive design quality review for feature **$1** based on approved requireme
 ## Execution Steps
 
 1. **Gather Context**:
-   - Read `docs/specs/$1/spec.json` for language and metadata
-   - Read `docs/specs/$1/requirements.md` for requirements
-   - Read `docs/specs/$1/design.md` for design document
+   - Read `.kiro/specs/$1/spec.json` for language and metadata
+   - Read `.kiro/specs/$1/requirements.md` for requirements
+   - Read `.kiro/specs/$1/design.md` for design document
    - Core steering context: `product.md`, `tech.md`, `structure.md`
    - Additional steering files only when directly relevant to architecture boundaries, integrations, runtime prerequisites, domain rules, security/performance constraints, or team conventions that affect implementation readiness
    - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
