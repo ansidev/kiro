@@ -28,7 +28,7 @@ Execute validation loop for feature **$1** with validation type **$2** (design|i
 ### 1. Parse CLI Arguments
 Parse the following arguments from the invocation:
 - `-t, --type` (required): `design` | `impl` | `gap`
-- `-s, --spec` (required): spec name (directory under docs/specs/)
+- `-s, --spec` (required): spec name (directory under .kiro/specs/)
 - `--max-iterations` (optional): number, default 10, null/0 = unlimited
 - `--verbose` (optional): flag, default false
 
@@ -36,7 +36,7 @@ If required args missing, exit with clear error message.
 
 ### 2. Validate Inputs
 - Type must be one of: design, impl, gap
-- Spec must exist as directory under docs/specs/
+- Spec must exist as directory under .kiro/specs/
 - Max-iterations must be positive integer if provided
 
 ### 3. Run Validation Loop
