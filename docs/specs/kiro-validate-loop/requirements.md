@@ -27,11 +27,13 @@ Workflow:
 | FR-001 | Parse CLI arguments: --type (design|impl|gap), --spec (required), --max-iterations (optional), --verbose (optional) | High |
 | FR-002 | Validate required inputs are provided; exit with clear error if missing | High |
 | FR-003 | Invoke corresponding kiro-validate-<type> <spec> skill | High |
-| FR-004 | Parse validation output for PASS/NO-GO decision | High |
+| FR-004 | Parse validation output for PASS/NO-GO decision and extract findings, including critical issues/findings/remediations | High |
 | FR-005 | On PASS: exit successfully with summary | High |
 | FR-006 | On NO-GO: extract findings, invoke kiro-impl <spec> with findings as context | High |
 | FR-007 | Track iteration count, respect --max-iterations limit | Medium |
 | FR-008 | Output summary per iteration; full output with --verbose | Medium |
+| FR-009 | PASS requires both a PASS verdict and zero critical issues/findings/remediations; a PASS verdict containing critical items is downgraded to NO-GO | High |
+| FR-010 | On NO-GO (including PASS-with-critical-items), the next iteration must address all critical items; all critical items are passed to the fix step untruncated, unless --max-iterations is exceeded | High |
 
 ### Non-Functional Requirements
 
@@ -47,6 +49,10 @@ Workflow:
 - [ ] Skill invokes as `kiro-validate-loop -t design -s my-spec`
 - [ ] Missing required args produces clear error message
 - [ ] Loop runs validation → fix → validation until PASS
+- [ ] PASS is only reported when the verdict is PASS and no critical issue/finding/remediation remains
+- [ ] A PASS verdict with critical items is downgraded to NO-GO and the next iteration addresses all of them
+- [ ] Every critical item is passed to the fix step untruncated
+- [ ] Exiting on max iterations lists any unresolved critical items
 - [ ] --max-iterations stops loop after N iterations
 - [ ] --verbose shows full validation output each iteration
 - [ ] Summary mode shows PASS/NO-GO + key findings per iteration

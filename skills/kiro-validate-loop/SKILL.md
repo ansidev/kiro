@@ -10,6 +10,10 @@ description: "Run validation loop until PASS: kiro-validate-loop -t/--type [desi
 - **Success Criteria**:
   - CLI parses required args (--type, --spec) and optional args (--max-iterations, --verbose)
   - Loop runs validation → fix → re-validate until PASS
+  - PASS is only reported when the verdict is PASS **and** the validation result contains
+    zero critical issues/findings/remediations
+  - Any critical item forces another iteration that addresses **all** of them, unless
+    --max-iterations is exceeded
   - Respects --max-iterations safety limit
   - Outputs summary by default, verbose with --verbose
 </background_information>
@@ -43,19 +47,29 @@ iteration = 1
 while true:
   if maxIterations and iteration > maxIterations:
     return MAX_ITERATIONS_EXCEEDED
-  
+
   output = invokeValidation(type, spec)
-  decision, findings = parseValidationOutput(output)
-  
-  if decision == PASS:
+  result = parseValidationOutput(output)
+  # parseValidationOutput already downgrades to NO-GO when ANY critical item exists
+
+  if result.decision == PASS:              # PASS verdict AND zero critical items
     formatSummary(iterations)
     return SUCCESS
-  
-  if decision == NO-GO:
-    invokeFix(spec, findings)
-    iteration += 1
-    continue
+
+  # NO-GO: explicit verdict, ambiguous output, or PASS-with-critical-items
+  if maxIterations and iteration >= maxIterations:
+    return MAX_ITERATIONS_EXCEEDED        # no iteration left to fix + re-validate
+
+  invokeFix(spec, result.findings)         # ALL critical findings, never truncated
+  iteration += 1
+  continue
 ```
+
+**Critical-item rule (hard gate)**: a PASS verdict is never accepted while the
+validation result still lists any critical issue, critical finding, or critical
+remediation. Such items must be passed in full to the fix step so the next iteration
+addresses all of them. Only when max iterations are exceeded does the loop exit with
+outstanding critical items, and the final summary must list every one of them.
 
 ### 4. Output Formatting
 - **Summary (default)**: "Iteration N: DECISION - key findings" per iteration, final summary
@@ -82,12 +96,14 @@ interface IterationResult {
   validationOutput: string;
   decision: 'PASS' | 'NO-GO';
   findings: string[];
+  criticalFindings: string[];   // never truncated; empty means PASS is allowed
 }
 
 interface LoopResult {
   success: boolean;
   iterations: IterationResult[];
   finalDecision: 'PASS' | 'NO-GO' | 'MAX_ITERATIONS_EXCEEDED';
+  unresolvedCritical: string[]; // populated when exiting with critical items outstanding
 }
 
 function runLoop(config: LoopConfig): Promise<LoopResult>
@@ -103,6 +119,7 @@ function invokeValidation(type: string, spec: string): Promise<string>
 interface ValidationDecision {
   decision: 'PASS' | 'NO-GO';
   findings: string[];
+  criticalFindings: string[];
   rawOutput: string;
 }
 
@@ -122,15 +139,31 @@ function formatSummary(loopResult: LoopResult, verbose: boolean): string
 
 ## Parsing Rules (from rules/validation-loop.md)
 
-### PASS Patterns
-- "PASS" (case-insensitive)
-- "GO" in "GO/NO-GO" or "Final Assessment: GO"
-- "✓" checkmark
+### PASS Detection (all conditions required)
+1. A PASS verdict pattern matches:
+   - "PASS" (case-insensitive)
+   - "GO" in "GO/NO-GO" or "Final Assessment: GO"
+   - "✓" checkmark
+2. **AND** the validation result contains no critical issue, critical finding, or
+   critical remediation.
+
+Both conditions must hold. A PASS verdict that still reports critical items is
+downgraded to NO-GO.
+
+### Critical Item Detection
+An item is critical when it appears in, or is labeled by, any of:
+- Section headings: "Critical Issues", "Critical Findings", "Blockers",
+  "Remediation Required", "Must Fix"
+- Severity labels on a finding: `CRITICAL`, `BLOCKER`, `P0`, `SEV-1`, `MUST FIX`
+- A remediation list attached to a critical finding
+
+Empty sections (`None`, `No critical issues`, `N/A`, `—`) do **not** count.
 
 ### NO-GO Patterns
 - "NO-GO" (case-insensitive)
 - "FAIL" in "DECISION: FAIL"
 - "REJECTED" in review verdict
+- Any critical item present, even when the verdict says PASS
 
 ### Default
 - Ambiguous output → NO-GO (safe failure)
@@ -138,7 +171,9 @@ function formatSummary(loopResult: LoopResult, verbose: boolean): string
 ### Findings Extraction
 - From sections: "Critical Issues", "Findings", "Issues", "Validation Report", "Review Verdict"
 - Extract bullet/numbered items
-- Limit to top 10 per iteration
+- Critical findings are always extracted in full and never truncated
+- Non-critical findings are limited to the top 10 per iteration
+- The fix step receives all findings, critical first
 
 ## Error Handling
 - Missing required args → exit with usage message
@@ -146,6 +181,8 @@ function formatSummary(loopResult: LoopResult, verbose: boolean): string
 - Spec not found → exit with error
 - Validation skill invocation fails → treat as NO-GO
 - Fix invocation fails → log, continue loop
+- Critical items on the final allowed iteration → exit with MAX_ITERATIONS_EXCEEDED
+  and list every unresolved critical item in the summary
 - Max iterations exceeded → exit with MAX_ITERATIONS_EXCEEDED
 
 ## Testing
@@ -157,8 +194,26 @@ function formatSummary(loopResult: LoopResult, verbose: boolean): string
 ## Safety & Fallback
 - **Infinite loop protection**: Default max-iterations = 10
 - **Safe failure**: Ambiguous output defaults to NO-GO
+- **No critical suppression**: a PASS is rejected while any critical item remains,
+  and critical items are never dropped from the fix context
 - **No persistent state**: Iteration state is per-invocation only
 - **Graceful degradation**: Fix failures don't block loop continuation
+
+## Output Description
+
+### Summary (default)
+```
+Iteration 2: NO-GO - 1 critical, 3 non-critical findings
+  → Fixing 4 findings (1 critical)
+Iteration 3: PASS - 0 critical, 0 findings
+✓ Validation loop completed successfully in 3 iterations
+```
+
+### On max iterations with critical items
+```
+✗ Validation loop stopped after 2 iterations (max reached) - 1 critical item unresolved
+  - [Critical] Missing retry/backoff in queue consumer
+```
 
 </instructions>
 
@@ -167,7 +222,7 @@ function formatSummary(loopResult: LoopResult, verbose: boolean): string
 - **Grep if needed**: Search codebase for skill invocation patterns
 - **Write last**: Generate skill file only after complete implementation
 
-## Output Description
+## Output Description (implementation task)
 Provide output in English with:
 1. **Status**: Confirm skill created at `skills/kiro-validate-loop/SKILL.md`
 2. **Components**: CLI Parser, Loop Controller, Validation Invoker, Output Parser, Fix Invoker, Output Formatter

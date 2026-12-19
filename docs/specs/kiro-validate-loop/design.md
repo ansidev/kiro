@@ -51,9 +51,9 @@ graph LR
     CLI[CLI Parser] --> Loop[Loop Controller]
     Loop --> Validate[Validation Invoker]
     Validate --> Parse[Output Parser]
-    Parse -->|PASS| Format[Output Formatter]
+    Parse -->|PASS verdict + 0 critical items| Format[Output Formatter]
     Format --> ExitPass[Exit: PASS]
-    Parse -->|NO-GO| Fix[Fix Invoker]
+    Parse -->|NO-GO or any critical item| Fix[Fix Invoker]
     Fix --> Loop
 ```
 
@@ -62,10 +62,10 @@ graph LR
 | Component | Domain | Intent | Requirements | Key Dependencies | Contracts |
 |-----------|--------|--------|--------------|------------------|-----------|
 | CLI Parser | Entry | Parse and validate CLI args | FR-001, FR-002 | — | — |
-| Loop Controller | Orchestration | Manage iteration state, loop flow, max-iterations | FR-003, FR-005, FR-006, FR-007 | — | — |
+| Loop Controller | Orchestration | Manage iteration state, loop flow, max-iterations, PASS gating | FR-003, FR-005, FR-006, FR-007, FR-009 | — | — |
 | Validation Invoker | Integration | Invoke kiro-validate-<type> skill | FR-003 | kiro-validate-* skills | Skill invocation |
-| Output Parser | Analysis | Detect PASS/NO-GO in validation output | FR-004 | — | — |
-| Fix Invoker | Integration | Invoke kiro-impl with findings | FR-006 | kiro-impl skill | Skill invocation |
+| Output Parser | Analysis | Detect PASS/NO-GO and critical items in validation output | FR-004, FR-009 | — | — |
+| Fix Invoker | Integration | Invoke kiro-impl with all findings (critical first) | FR-006, FR-010 | kiro-impl skill | Skill invocation |
 | Output Formatter | Presentation | Format iteration summary/verbose output | FR-008 | — | — |
 
 ### Dependencies
@@ -124,12 +124,14 @@ interface IterationResult {
   validationOutput: string;
   decision: 'PASS' | 'NO-GO';
   findings: string[];
+  criticalFindings: string[];
 }
 
 interface LoopResult {
   success: boolean;
   iterations: IterationResult[];
   finalDecision: 'PASS' | 'NO-GO' | 'MAX_ITERATIONS_EXCEEDED';
+  unresolvedCritical: string[];
 }
 
 function runLoop(config: LoopConfig): Promise<LoopResult>
@@ -141,9 +143,13 @@ function runLoop(config: LoopConfig): Promise<LoopResult>
   1. Check maxIterations limit → if exceeded, return MAX_ITERATIONS_EXCEEDED
   2. Invoke Validation Invoker
   3. Parse output with Output Parser
-  4. If PASS: format summary, return success
-  5. If NO-GO: invoke Fix Invoker, increment counter, repeat from step 1
+  4. If decision is PASS **and** `criticalFindings` is empty: format summary, return success
+  5. Otherwise (NO-GO, ambiguous, or PASS downgraded because critical items remain):
+     - If this is the final allowed iteration → return MAX_ITERATIONS_EXCEEDED with
+       `unresolvedCritical` populated
+     - Else invoke Fix Invoker with all findings (critical first), increment counter, repeat
 - maxIterations checked at START of each iteration (iteration 1 checks before first validation)
+- A PASS verdict alone never ends the loop; the critical-item gate must also be clear
 
 ### 3. Validation Invoker
 **Intent**: Invoke the appropriate kiro-validate-<type> skill and capture its output.
@@ -174,6 +180,7 @@ function invokeValidation(invocation: ValidationInvocation): Promise<string>
 interface ValidationDecision {
   decision: 'PASS' | 'NO-GO';
   findings: string[];
+  criticalFindings: string[];
   rawOutput: string;
 }
 
@@ -181,9 +188,14 @@ function parseValidationOutput(output: string, type: string): ValidationDecision
 ```
 
 **Parsing Logic**:
-- Look for "PASS" or "GO" in output (case-insensitive) → PASS
+- Look for "PASS" or "GO" in output (case-insensitive) → candidate PASS
 - Look for "NO-GO" or "FAIL" in output (case-insensitive) → NO-GO
-- Extract findings from sections like "Critical Issues", "Findings", "Issues"
+- Detect critical items from section headings ("Critical Issues", "Critical Findings",
+  "Blockers", "Remediation Required", "Must Fix") and severity labels (`CRITICAL`,
+  `BLOCKER`, `P0`, `SEV-1`, `MUST FIX`); empty sections do not count
+- A candidate PASS is downgraded to NO-GO when any critical item is detected
+- Extract findings from sections like "Critical Issues", "Findings", "Issues";
+  critical findings are never truncated, non-critical findings cap at top 10
 - Default to NO-GO if decision cannot be determined
 
 ### 5. Fix Invoker
@@ -203,6 +215,8 @@ function invokeFix(invocation: FixInvocation): Promise<void>
 
 **Integration Notes**:
 - Invokes `/kiro-impl ${spec}` with findings passed as context
+- All critical findings are passed untruncated and ordered first, so the next iteration
+  addresses every one of them
 - Respects kiro-impl's review mode (uses existing skill behavior)
 - Runs synchronously, waits for completion
 
@@ -246,6 +260,8 @@ Iteration 2: PASS - All validations passed
 | FR-006 | Fix invocation | Fix Invoker | invokeFix | Parse (NO-GO) → Fix → Loop |
 | FR-007 | Max iterations | Loop Controller, Max Iteration Guard | runLoop | Loop → Guard |
 | FR-008 | Output formatting | Output Formatter | formatIteration, formatSummary | All → Output |
+| FR-009 | Critical-item PASS gate | Output Parser, Loop Controller | parseValidationOutput, runLoop | Parse → Gate → Exit |
+| FR-010 | Critical items reach fix step | Fix Invoker, Loop Controller | invokeFix, runLoop | Parse → Fix → Loop |
 
 ## Testing Strategy
 
@@ -260,6 +276,9 @@ Iteration 2: PASS - All validations passed
 | Max iterations exceeded | Loop Controller | FR-007 | --max-iterations 2, never PASS |
 | PASS detection | Output Parser | FR-004 | Output contains "PASS" |
 | NO-GO detection | Output Parser | FR-004 | Output contains "NO-GO" |
+| PASS with critical item downgraded | Output Parser | FR-009 | Output says PASS but lists a Critical Issue → NO-GO |
+| Empty critical section ignored | Output Parser | FR-009 | "Critical Issues: None" → PASS allowed |
+| Critical findings untruncated | Fix Invoker | FR-010 | 12 critical findings → all 12 passed to fix |
 | Findings extraction | Output Parser | FR-004 | Extract bullet points from Critical Issues |
 | Summary output format | Output Formatter | FR-008 | Default format matches spec |
 | Verbose output format | Output Formatter | FR-008 | --verbose includes full output |
@@ -277,6 +296,7 @@ Iteration 2: PASS - All validations passed
 1. **Output parsing reliability**: Validation skills may change output format. Mitigation: parse multiple patterns, default to NO-GO on ambiguity.
 2. **kiro-impl interaction**: Fix invocation must pass findings effectively. Mitigation: use skill context mechanism, test with real validation outputs.
 3. **Infinite loop protection**: max-iterations default should be reasonable (e.g., 10).
+4. **Stale critical items**: a PASS verdict may still carry critical findings. Mitigation: hard gate — PASS is rejected while any critical item remains, and all critical items are forwarded to the fix step.
 
 ---
 
